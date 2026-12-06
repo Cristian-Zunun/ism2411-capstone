@@ -30,9 +30,49 @@ print(df.describe())
 # 1. Column names contain spaces and capital letters (ex. - "Invoice Date", "Days To Pay")
 # 2. Invoice Date is stored as object (text) with 29 blank ones and 59 bad/mixed-format dates ("TBD" & "2025-13-01")
 # 3. Amount is stored as text with "$" and "," symbols, plus 134 negative values 
-# 4. Expense Category has extra spaces and misspellings ("Office Suplies", "Sofware")
+# 4. Expense Category has extra spaces and typos ("Office Suplies", "Sofware")
 # 5. Department has 103 missing values (2.06%) and Days To Pay has 96 missing values (1.92%)
 # 6. There are 40  duplicate rows (invoices)
 # 7. Days To Pay has 3 impossible values of 9999 days 
 
 # ── 2. CLEAN ──────────────────────────────────────────────────
+# Standardize column names to lowercase with underscores for cleaner code
+df.columns = df.columns.str.lower().str.replace(" ", "_")
+
+# Parse invoice_date (coerce bad dates to NaT) and drop rows with missing dates
+# Reason: an invoice cannot be placed into a monthly or yearly spending timeline without an actual date
+df["invoice_date"] = pd.to_datetime(df["invoice_date"], errors="coerce")
+df = df.dropna(subset=["invoice_date"])
+
+# Fix amount: remove "$" and ",", convert values to float
+# Disclaimer: We have to keep negative amounts because they are money vendors OWE to us,
+# which are real accounting adjustments that reduce total net spending
+df["amount"] = df["amount"].str.replace("$", "", regex=False)
+df["amount"] = df["amount"].str.replace(",", "", regex=False).astype(float)
+
+# Remove impossible values in days_to_pay 
+# Reason: 9999 days is a placeholder, not a real payment timeline, and it messes up our averages
+df = df[df["days_to_pay"] != 9999]
+
+# Fill missing days_to_pay with the median of each payment_terms group
+# Reason: only less than 2% are missing, and using each group's median prevents 15 invoices
+# from being filled with the overall median of the data (29 days) causing it to be falsely marked as late
+df["days_to_pay"] = df["days_to_pay"].fillna(
+    df.groupby("payment_terms")["days_to_pay"].transform("median")
+)
+
+# Fill missing department with "Unknown"
+# Reason: preserves valid invoices for vendor, payment-term, and monthly spending analysis
+df["department"] = df["department"].fillna("Unknown")
+
+# Fix expense_category typos: clean spaces and casing first, then fix those typos found
+# Reason: prevents the same category from being split across multiple labels during grouping
+df["expense_category"] = df["expense_category"].str.strip().str.title()
+df["expense_category"] = df["expense_category"].replace(
+    {"Office Suplies": "Office Supplies", "Sofware": "Software"}
+)
+
+# Remove exact duplicate rows
+# Reason: duplicate rows represent invoices entered twice and would double-count spending
+df = df.drop_duplicates()
+print("Clean shape:", df.shape)
