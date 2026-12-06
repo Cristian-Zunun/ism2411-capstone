@@ -88,3 +88,33 @@ print("\nDescriptive stats (clean):")
 print(df.describe())
 print("\nTotal net spend by department:")
 print(df.groupby("department")["amount"].sum().sort_values(ascending=False))
+
+# ── 5. BUSINESS QUESTION 1 ────────────────────────────────────
+# Question 1: Which vendors and terms get paid late most often?
+late_by_terms = (df.groupby("payment_terms")["is_late"].mean() * 100).sort_values(ascending=False)
+late_by_vendor = (df.groupby("vendor")["is_late"].mean() * 100).sort_values(ascending=False)
+
+print("\nLate payment rate (%) by payment terms:")
+print(late_by_terms.round(1))
+print("\nLate payment rate (%) by vendor:")
+print(late_by_vendor.round(1))
+
+fig, axes = plt.subplots(1, 2, figsize=(14, 6))
+
+late_by_terms.plot(kind="bar", ax=axes[0], color=["#d9534f", "#5bc0de", "#5cb85c"])
+axes[0].set_title("Late Payment Rate by Payment Terms")
+axes[0].set_xlabel("Payment Terms")
+axes[0].set_ylabel("Late Invoices (%)")
+axes[0].tick_params(axis="x", rotation=0)
+
+late_by_vendor.sort_values().plot(kind="barh", ax=axes[1], color="#4c72b0")
+axes[1].set_title("Late Payment Rate by Vendor")
+axes[1].set_xlabel("Late Invoices (%)")
+axes[1].set_ylabel("Vendor")
+
+plt.tight_layout()
+plt.savefig("charts/q1_late_payments.png", dpi=150, bbox_inches="tight")
+plt.show()
+# Finding: Net 15 invoices are paid late 51.6% of the time | 27.7% for Net 30 | 25.0% for Net 60
+# Suncoast Travel Group is paid late most often at 66.3% of its invoices,
+# followed by Keystone Print Shop at 50.2%.
