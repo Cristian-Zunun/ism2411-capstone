@@ -146,3 +146,29 @@ plt.show()
 # Finding: Information Technology is the top-spending department at $4.82M (24.5% of total
 # spend), which is driven mostly by Software ($3.12M [64.8% of IT's spend]), followed by Marketing
 # at $3.80M (19.3% of total spend), where 50.5% ($1.92M) goes to Marketing expenses.
+
+# ── 7. BUSINESS QUESTION 3 ────────────────────────────────────
+# Question 3: Does spending jump at the start or end of the year?
+monthly_spend = df.groupby("month")["amount"].sum()
+print("\nMonthly net spending:")
+print(monthly_spend.round(2))
+
+month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+               "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+plt.figure(figsize=(10, 5))
+plt.plot(month_names, monthly_spend.values / 1_000_000, marker="o", linewidth=2.5, color="#2b5c8f")
+plt.title("Monthly Accounts Payable Net Spending (2025)")
+plt.xlabel("Month")
+plt.ylabel("Total Net Spend ($ Millions)")
+plt.grid(axis="y", linestyle="--", alpha=0.6)
+plt.tight_layout()
+plt.savefig("charts/q3_monthly_spending.png", dpi=150, bbox_inches="tight")
+plt.show()
+# Finding: Spending jumps dramatically at both the start and end of the year — January ($2.82M,
+# 14.4% of annual spend) and December ($2.39M, 12.2%) together make up 26.6% of total yearly spending.
+# This is far above the $1.44M monthly average from February through November
+
+# ── 8. SAVE CLEAN DATA ────────────────────────────────────────
+df.to_csv("data/clean_data.csv", index=False)
+print("\nCapstone complete. Clean data saved to data/clean_data.csv")
