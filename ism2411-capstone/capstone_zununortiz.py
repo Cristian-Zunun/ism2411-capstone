@@ -55,7 +55,7 @@ df["amount"] = df["amount"].str.replace(",", "", regex=False).astype(float)
 df = df[df["days_to_pay"] != 9999]
 
 # Fill missing days_to_pay with the median of each payment_terms group
-# Reason: only less than 2% are missing, and using each group's median prevents 15 invoices
+# Reason: only less than 2% are missing, and using each group's median prevents Net 15 invoices
 # from being filled with the overall median of the data (29 days) causing it to be falsely marked as late
 df["days_to_pay"] = df["days_to_pay"].fillna(
     df.groupby("payment_terms")["days_to_pay"].transform("median")
@@ -76,3 +76,15 @@ df["expense_category"] = df["expense_category"].replace(
 # Reason: duplicate rows represent invoices entered twice and would double-count spending
 df = df.drop_duplicates()
 print("Clean shape:", df.shape)
+
+# ── 3. DERIVED COLUMNS ────────────────────────────────────────
+df["terms_days"] = df["payment_terms"].str.replace("Net ", "", regex=False).astype(int)
+df["is_late"] = df["days_to_pay"] > df["terms_days"]
+df["month"] = df["invoice_date"].dt.month
+df["quarter"] = df["invoice_date"].dt.quarter
+
+# ── 4. DESCRIPTIVE SUMMARY ───────────────────────────────────
+print("\nDescriptive stats (clean):")
+print(df.describe())
+print("\nTotal net spend by department:")
+print(df.groupby("department")["amount"].sum().sort_values(ascending=False))
