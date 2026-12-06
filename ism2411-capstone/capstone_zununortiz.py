@@ -10,7 +10,7 @@ Business Questions:
 
 AI Disclosure: I used AI (Gemini) to help troubleshoot pandas syntax (such as grouping by payment
 terms to fill missing values and formatting matplotlib charts). I also used it to review my cleaning
-steps and make sure it correctly followed the checklist provided.
+steps and make sure it correctly followed the checklist provided. It was a huge help when building my charts.
 """
 
 import pandas as pd
@@ -118,3 +118,31 @@ plt.show()
 # Finding: Net 15 invoices are paid late 51.6% of the time | 27.7% for Net 30 | 25.0% for Net 60
 # Suncoast Travel Group is paid late most often at 66.3% of its invoices,
 # followed by Keystone Print Shop at 50.2%.
+
+# ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
+# Question 2: Which departments spend the most, and on what?
+dept_cat = df.pivot_table(
+    index="department",
+    columns="expense_category",
+    values="amount",
+    aggfunc="sum",
+    fill_value=0
+)
+
+dept_order = df.groupby("department")["amount"].sum().sort_values(ascending=False).index
+dept_cat = dept_cat.loc[dept_order]
+print("\nSpending by department and category:")
+print(dept_cat.round(2))
+
+(dept_cat / 1_000_000).plot(kind="bar", stacked=True, figsize=(11, 6), colormap="tab10")
+plt.title("Total Net Spending by Department and Expense Category")
+plt.xlabel("Department")
+plt.ylabel("Total Net Spend ($ Millions)")
+plt.xticks(rotation=30, ha="right")
+plt.legend(title="Expense Category", bbox_to_anchor=(1.02, 1), loc="upper left")
+plt.tight_layout()
+plt.savefig("charts/q2_department_spending.png", dpi=150, bbox_inches="tight")
+plt.show()
+# Finding: Information Technology is the top-spending department at $4.82M (24.5% of total
+# spend), which is driven mostly by Software ($3.12M [64.8% of IT's spend]), followed by Marketing
+# at $3.80M (19.3% of total spend), where 50.5% ($1.92M) goes to Marketing expenses.
