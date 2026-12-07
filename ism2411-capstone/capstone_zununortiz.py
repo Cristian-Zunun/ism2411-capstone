@@ -68,8 +68,7 @@ df["department"] = df["department"].fillna("Unknown")
 # Fix expense_category typos: clean spaces and casing first, then fix those typos found
 # Reason: prevents the same category from being split across multiple labels during grouping
 df["expense_category"] = df["expense_category"].str.strip().str.title()
-df["expense_category"] = df["expense_category"].replace(
-    {"Office Suplies": "Office Supplies", "Sofware": "Software"}
+df["expense_category"] = df["expense_category"].replace({"Office Suplies": "Office Supplies", "Sofware": "Software"}
 )
 
 # Remove exact duplicate rows
@@ -121,12 +120,7 @@ plt.show()
 
 # ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
 # Question 2: Which departments spend the most, and on what?
-dept_cat = df.pivot_table(
-    index="department",
-    columns="expense_category",
-    values="amount",
-    aggfunc="sum",
-    fill_value=0
+dept_cat = df.pivot_table(index="department", columns="expense_category", values="amount", aggfunc="sum", fill_value=0
 )
 
 dept_order = df.groupby("department")["amount"].sum().sort_values(ascending=False).index
@@ -153,8 +147,7 @@ monthly_spend = df.groupby("month")["amount"].sum()
 print("\nMonthly net spending:")
 print(monthly_spend.round(2))
 
-month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-               "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 plt.figure(figsize=(10, 5))
 plt.plot(month_names, monthly_spend.values / 1_000_000, marker="o", linewidth=2.5, color="#2b5c8f")
